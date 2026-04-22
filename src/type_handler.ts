@@ -1,11 +1,26 @@
 import * as vscode from 'vscode';
 
 import { actions } from './actions';
+import { escapeHandler } from './escape_handler';
 import { HelixState } from './helix_state_types';
+import {
+  clearPendingInsertJjEscape,
+  flushPendingInsertJjEscape,
+  forwardType,
+  isInsertJjEscapeEnabled,
+  markPendingInsertJjEscape,
+} from './insert_jj';
 import { Mode } from './modes_types';
 import { ParseKeysStatus } from './parse_keys_types';
 
 export function typeHandler(helixState: HelixState, char: string): void {
+  if (helixState.mode === Mode.Insert) {
+    void handleInsertModeType(helixState, char).catch((error) => {
+      console.error(error);
+    });
+    return;
+  }
+
   if (helixState.mode === Mode.SearchInProgress || helixState.mode === Mode.Select) {
     helixState.searchState.addChar(helixState, char);
     return;
@@ -45,4 +60,26 @@ export function typeHandler(helixState: HelixState, char: string): void {
   } catch (error) {
     console.error(error);
   }
+}
+
+async function handleInsertModeType(helixState: HelixState, char: string): Promise<void> {
+  if (!isInsertJjEscapeEnabled()) {
+    await flushPendingInsertJjEscape(helixState);
+    await forwardType(char);
+    return;
+  }
+
+  if (char === 'j') {
+    if (helixState.insertModeState.hasPendingJjEscape) {
+      clearPendingInsertJjEscape(helixState);
+      await escapeHandler(helixState);
+      return;
+    }
+
+    markPendingInsertJjEscape(helixState);
+    return;
+  }
+
+  await flushPendingInsertJjEscape(helixState);
+  await forwardType(char);
 }

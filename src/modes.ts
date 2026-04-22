@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
 import { HelixState } from './helix_state_types';
+import { clearPendingInsertJjEscape } from './insert_jj';
 import { Mode } from './modes_types';
 import { removeTypeSubscription } from './type_subscription';
 
@@ -14,6 +15,9 @@ export function enterInsertMode(helixState: HelixState, before = true): void {
     return new vscode.Selection(position, position);
   });
 
+  clearPendingInsertJjEscape(helixState);
+  helixState.keysPressed = [];
+  helixState.numbersPressed = [];
   helixState.mode = Mode.Insert;
   setModeContext('extension.helixKeymap.insertMode');
   helixState.commandLine.setText('', helixState);
@@ -67,6 +71,7 @@ export function enterViewMode(helixState: HelixState): void {
 }
 
 export function enterDisabledMode(helixState: HelixState): void {
+  clearPendingInsertJjEscape(helixState);
   helixState.mode = Mode.Disabled;
   setModeCursorStyle(helixState.mode, helixState.editorState.activeEditor!);
   setRelativeLineNumbers(helixState.mode, helixState.editorState.activeEditor!);

@@ -17,7 +17,6 @@ import { parseKeysExact, parseKeysRegex } from '../parse_keys';
 import * as positionUtils from '../position_utils';
 import { putAfter } from '../put_utils/put_after';
 import { putBefore } from '../put_utils/put_before';
-import { removeTypeSubscription } from '../type_subscription';
 import { flashYankHighlight } from '../yank_highlight';
 import { gotoActions } from './gotoMode';
 import KeyMap from './keymaps';
@@ -141,7 +140,6 @@ export const actions: Action[] = [
       enterInsertMode(vimState);
       setModeCursorStyle(vimState.mode, editor);
       setRelativeLineNumbers(vimState.mode, editor);
-      removeTypeSubscription(vimState);
     },
   ),
 
@@ -155,14 +153,17 @@ export const actions: Action[] = [
     enterInsertMode(vimState);
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact(['a'], [Mode.Normal], (vimState, editor) => {
+    editor.selections = editor.selections.map((selection) => {
+      const newPosition = positionUtils.right(editor.document, selection.active);
+      return new vscode.Selection(newPosition, newPosition);
+    });
+
     enterInsertMode(vimState, false);
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact([KeyMap.Actions.InsertAtLineEnd], [Mode.Normal], (vimState, editor) => {
@@ -175,7 +176,6 @@ export const actions: Action[] = [
     enterInsertMode(vimState);
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact(['v'], [Mode.Normal, Mode.VisualLine], (vimState, editor) => {
@@ -193,7 +193,6 @@ export const actions: Action[] = [
     vscode.commands.executeCommand('editor.action.insertLineAfter');
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact([KeyMap.Actions.NewLineAbove], [Mode.Normal], (vimState, editor) => {
@@ -201,7 +200,6 @@ export const actions: Action[] = [
     vscode.commands.executeCommand('editor.action.insertLineBefore');
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact(['p'], [Mode.Normal, Mode.Visual, Mode.VisualLine], putAfter),
@@ -290,7 +288,6 @@ export const actions: Action[] = [
     enterInsertMode(vimState);
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact(['C'], [Mode.Normal], (vimState, editor) => {
@@ -298,7 +295,6 @@ export const actions: Action[] = [
     enterInsertMode(vimState);
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    removeTypeSubscription(vimState);
   }),
 
   parseKeysExact(['y', 'y'], [Mode.Normal], (vimState, editor) => {

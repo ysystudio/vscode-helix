@@ -2,18 +2,21 @@ import * as vscode from 'vscode';
 
 import { commandLine } from './commandLine';
 import { HelixState } from './helix_state_types';
+import { flushPendingInsertJjEscape } from './insert_jj';
 import { enterNormalMode, setModeCursorStyle, setRelativeLineNumbers } from './modes';
 import { Mode } from './modes_types';
 import * as positionUtils from './position_utils';
-import { typeHandler } from './type_handler';
-import { addTypeSubscription } from './type_subscription';
 
-export function escapeHandler(vimState: HelixState): void {
+export async function escapeHandler(vimState: HelixState): Promise<void> {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) return;
 
   if (vimState.mode === Mode.Insert || vimState.mode === Mode.Occurrence) {
+    if (vimState.mode === Mode.Insert) {
+      await flushPendingInsertJjEscape(vimState);
+    }
+
     editor.selections = editor.selections.map((selection) => {
       return new vscode.Selection(selection.active, selection.active);
 
@@ -22,7 +25,6 @@ export function escapeHandler(vimState: HelixState): void {
     enterNormalMode(vimState);
     setModeCursorStyle(vimState.mode, editor);
     setRelativeLineNumbers(vimState.mode, editor);
-    addTypeSubscription(vimState, typeHandler);
   } else if (vimState.mode === Mode.Normal) {
     // Clear multiple cursors
     if (editor.selections.length > 1) {

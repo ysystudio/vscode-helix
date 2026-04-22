@@ -1,6 +1,6 @@
 {
   "name": "vscode-helix-emulation",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "displayName": "Helix For VS Code",
   "description": "Helix emulation for Visual Studio Code",
   "publisher": "jasew",
@@ -305,6 +305,17 @@
           "type": "boolean",
           "default": false,
           "description": "Enable toggling relative line numbers based on editor mode. When enabled, relative line numbers are shown in all modes except Insert mode, where they toggle to absolute line numbers."
+        },
+        "helixKeymap.insertJjEscape": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable a fast 'jj' shortcut to exit Insert mode. When enabled, quickly typing 'jj' in Insert mode exits to Normal mode instead of inserting text."
+        },
+        "helixKeymap.insertJjEscapeTimeoutMs": {
+          "type": "number",
+          "default": 250,
+          "minimum": 1,
+          "description": "Maximum time in milliseconds between the two 'j' keystrokes used by the Insert mode 'jj' escape shortcut."
         }
       }
     }

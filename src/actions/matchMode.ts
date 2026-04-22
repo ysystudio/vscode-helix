@@ -4,7 +4,6 @@ import { enterInsertMode, setModeCursorStyle, setRelativeLineNumbers } from '../
 import { Mode } from '../modes_types';
 import { parseKeysExact, parseKeysRegex } from '../parse_keys';
 import { searchBackwardBracket, searchForwardBracket } from '../search_utils';
-import { removeTypeSubscription } from '../type_subscription';
 import { delete_, yank } from './operators';
 
 export const matchActions: Action[] = [
@@ -31,7 +30,6 @@ export const matchActions: Action[] = [
     enterInsertMode(helixState);
     setModeCursorStyle(helixState.mode, editor);
     setRelativeLineNumbers(helixState.mode, editor);
-    removeTypeSubscription(helixState);
   }),
 
   // implement match add to selection

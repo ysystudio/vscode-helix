@@ -85,6 +85,21 @@ To enable this feature, add the following setting to your VS Code configuration:
 
 This behaviour matches Helix's approach to line numbers, helping you take advantage of relative line numbers for efficient movement commands while providing absolute numbers when editing text.
 
+### Insert Mode `jj` Escape
+
+The extension can optionally treat a quick `jj` sequence in Insert mode as `Escape`.
+
+To enable it, add the following settings to your VS Code configuration:
+
+```json
+"helixKeymap.insertJjEscape": true,
+"helixKeymap.insertJjEscapeTimeoutMs": 250
+```
+
+When enabled, a single `j` is inserted after the timeout expires, and `ja` still inserts `ja`. Quickly typing `jj` will exit Insert mode and will not leave `j` characters in the document.
+
+This is off by default because it changes how real `jj` text is entered in Insert mode.
+
 ## Outstanding
 
 Feel free to pick up any of these if you wanted to contribute.

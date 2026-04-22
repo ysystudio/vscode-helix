@@ -6,6 +6,7 @@ import { commandLine } from './commandLine';
 import { escapeHandler } from './escape_handler';
 import { onDidChangeActiveTextEditor, onDidChangeTextDocument } from './eventHandlers';
 import { HelixState } from './helix_state_types';
+import { clearPendingInsertJjEscape } from './insert_jj';
 import {
   enterDisabledMode,
   enterNormalMode,
@@ -40,6 +41,10 @@ const globalhelixState: HelixState = {
     activeEditor: undefined,
     previousEditor: undefined,
     lastModifiedDocument: undefined,
+  },
+  insertModeState: {
+    hasPendingJjEscape: false,
+    pendingJjEscapeTimeout: undefined,
   },
   commandLine,
   searchState,
@@ -121,5 +126,6 @@ export function activate(context: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {
+  clearPendingInsertJjEscape(globalhelixState);
   removeTypeSubscription(globalhelixState);
 }

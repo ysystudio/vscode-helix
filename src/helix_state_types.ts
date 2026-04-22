@@ -22,6 +22,10 @@ export type HelixState = {
     previousEditor: TextEditor | undefined;
     lastModifiedDocument: TextDocument | undefined;
   };
+  insertModeState: {
+    hasPendingJjEscape: boolean;
+    pendingJjEscapeTimeout: unknown;
+  };
   commandLine: CommandLine;
   searchState: SearchState;
   /**
